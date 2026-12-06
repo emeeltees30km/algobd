@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>arhi uudag togloom</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      background-color: #121212;
+      color: #ffffff;
+    }
+    .card {
+      background: #1e1e1e;
+      padding: 2rem;
+      border-radius: 12px;
+      text-align: center;
+      width: 90%;
+      max-width: 450px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+    .hidden { display: none !important; }
+    
+    /* Setup Screen */
+    .setup-group {
+      margin: 1rem 0;
+    }
+    input {
+      padding: 0.6rem;
+      border-radius: 6px;
+      border: 1px solid #444;
+      background: #2a2a2a;
+      color: white;
+      font-size: 1rem;
+    }
+    input[type="number"] {
+      width: 80px;
+      text-align: center;
+      margin-left: 0.5rem;
+    }
+    #player-list {
+      list-style: none;
+      padding: 0;
+      margin: 1rem 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      justify-content: center;
+    }
+    #player-list li {
+      background: #2a2a2a;
+      padding: 0.4rem 0.8rem;
+      border-radius: 20px;
+      font-size: 0.9rem;
+    }
+
+    /* Game Screen */
+    #scoreboard {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid #333;
+    }
+    .score-badge {
+      background: #2a2a2a;
+      padding: 0.4rem 0.8rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+    .active-player {
+      border: 2px solid #eab308;
+      font-weight: bold;
+    }
+    #turn-indicator {
+      font-size: 1.4rem;
+      color: #eab308;
+      margin-bottom: 0.5rem;
+    }
+    #prompt-box {
+      min-height: 90px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      margin: 1.2rem 0;
+      padding: 1rem;
+      background: #2a2a2a;
+      border-radius: 8px;
+    }
+    .points-tag {
+      font-size: 0.85rem;
+      color: #a3a3a3;
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* Buttons */
+    button {
+      padding: 0.7rem 1.2rem;
+      font-size: 1rem;
+      font-weight: bold;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      margin: 0.25rem;
+      transition: opacity 0.2s;
+    }
+    button:hover { opacity: 0.85; }
+    .btn-primary { background-color: #eab308; color: #121212; }
+    .btn-truth { background-color: #3b82f6; color: white; }
+    .btn-dare { background-color: #ef4444; color: white; }
+    .btn-done { background-color: #22c55e; color: white; }
+    .btn-skip { background-color: #6b7280; color: white; }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <!-- toglogc ba onoo -->
+    <div id="setup-screen">
+      <h1>Truth or Dare</h1>
+      
+      <div class="setup-group">
+        <label for="target-score-input">Points to Win:</label>
+        <input type="number" id="target-score-input" value="15" min="1" max="100">
+      </div>
+
+      <div class="setup-group">
+        <input type="text" id="player-input" placeholder="Enter player name" onkeypress="if(event.key==='Enter') addPlayer()">
+        <button class="btn-primary" onclick="addPlayer()">Add</button>
+      </div>
+
+      <ul id="player-list"></ul>
+      <button id="start-btn" class="btn-done hidden" onclick="startGame()">Start Game</button>
+    </div>
+
+    <!-- togloomin screen -->
+    <div id="game-screen" class="hidden">
+      <div id="scoreboard"></div>
+      <div id="turn-indicator">Player's Turn</div>
+      
+      <div id="prompt-box">
+        <span id="prompt-text">Choose Truth (1 pt) or Dare (2 pts)</span>
+      </div>
+
+      <!-- ToD songoh -->
+      <div id="choice-controls">
+        <button class="btn-truth" onclick="pickPrompt('truth')">Truth (+1 pt)</button>
+        <button class="btn-dare" onclick="pickPrompt('dare')">Dare (+2 pts)</button>
+      </div>
+
+      <!-- hiisen ba algassan -->
+      <div id="result-controls" class="hidden">
+        <button class="btn-done" onclick="resolveTurn(true)">Did It!</button>
+        <button class="btn-skip" onclick="resolveTurn(false)">Didn't Do It</button>
+      </div>
+    </div>
+
+    <!-- hojson -->
+    <div id="win-screen" class="hidden">
+      <h1>🎉 Game Over! 🎉</h1>
+      <h2 id="winner-text"></h2>
+      <button class="btn-primary" onclick="resetGame()">Play Again</button>
+    </div>
+  </div>
+
+  <script>
+    let winningScore = 15;
+    let players = [];
+    let currentTurnIndex = 0;
+    let currentPointValue = 0;
+
+    const prompts = {
+      truth: [
+        "What is your most irrational fear?",
+        "What is the most embarrassing song on your playlist?",
+        "Have you ever lied to get out of plans?",
+        "What is the weirdest food combination you actually enjoy?",
+        "Who was your first celebrity crush?",
+        "What is the longest you've gone without showering?",
+        "Have you ever blamed a fart on someone else or a pet?"
+      ],
+      dare: [
+        "Do 10 pushups right now.",
+        "Speak in an accent until your next turn.",
+        "Let the person to your left send a text from your phone.",
+        "Balance a spoon on your nose for 10 seconds.",
+        "Show the last photo in your camera roll.",
+        "Let the group choose your profile picture for 1 hour.",
+        "Do your best impression of another player in the room."
+      ]
+    };
+
+    // toglogc nemeh
+    function addPlayer() {
+      const input = document.getElementById("player-input");
+      const name = input.value.trim();
+      if (!name) return;
+
+      players.push({ name: name, score: 0 });
+      input.value = "";
+      renderPlayerList();
+
+      if (players.length >= 2) {
+        document.getElementById("start-btn").classList.remove("hidden");
+      }
+    }
+
+    function renderPlayerList() {
+      const list = document.getElementById("player-list");
+      let html = "";
+      
+      for (const player of players) {
+        html += `<li>${player.name}</li>`;
+      }
+      
+      list.innerHTML = html;
+    }
+
+    function startGame() {
+      const scoreInput = document.getElementById("target-score-input").value;
+      // onooni hesegt 0 ,hasah,too hiigegui tohioldold 15lu defaultlah
+      winningScore = parseInt(scoreInput) > 0 ? parseInt(scoreInput) : 15;
+
+      document.getElementById("setup-screen").classList.add("hidden");
+      document.getElementById("game-screen").classList.remove("hidden");
+      updateGameUI();
+    }
+
+    // Gameplay Functions
+    function updateGameUI() {
+      const currentPlayer = players[currentTurnIndex];
+      document.getElementById("turn-indicator").textContent = `${currentPlayer.name}'s Turn`;
+      
+      // Scoreboard
+      const scoreboard = document.getElementById("scoreboard");
+      let scoreboardHTML = "";
+
+      for (const [index, player] of players.entries()) {
+        const activeClass = index === currentTurnIndex ? "active-player" : "";
+        scoreboardHTML += `
+          <div class="score-badge ${activeClass}">
+            ${player.name}: <strong>${player.score}</strong> / ${winningScore}
+          </div>
+        `;
+      }
+      scoreboard.innerHTML = scoreboardHTML;
+
+      // Reset prompt area to choice state
+      document.getElementById("prompt-box").innerHTML = `<span>Choose Truth (1 pt) or Dare (2 pts)</span>`;
+      document.getElementById("choice-controls").classList.remove("hidden");
+      document.getElementById("result-controls").classList.add("hidden");
+    }
+
+    function pickPrompt(type) {
+      const list = prompts[type];
+      const randomPrompt = list[Math.floor(Math.random() * list.length)];
+      currentPointValue = type === "truth" ? 1 : 2;
+
+      document.getElementById("prompt-box").innerHTML = `
+        <div class="points-tag">${type} • Worth ${currentPointValue} pt${currentPointValue > 1 ? 's' : ''}</div>
+        <div>${randomPrompt}</div>
+      `;
+
+      document.getElementById("choice-controls").classList.add("hidden");
+      document.getElementById("result-controls").classList.remove("hidden");
+    }
+
+    function resolveTurn(completed) {
+      const currentPlayer = players[currentTurnIndex];
+
+      if (completed) {
+        currentPlayer.score += currentPointValue;
+        
+        if (currentPlayer.score >= winningScore) {
+          showWinner(currentPlayer);
+          return;
+        }
+      }
+
+      currentTurnIndex = (currentTurnIndex + 1) % players.length;
+      updateGameUI();
+    }
+
+    function showWinner(winner) {
+      document.getElementById("game-screen").classList.add("hidden");
+      document.getElementById("win-screen").classList.remove("hidden");
+      document.getElementById("winner-text").textContent = `${winner.name} wins with ${winner.score} points!`;
+    }
+
+    function resetGame() {
+      for (const player of players) {
+        player.score = 0;
+      }
+      currentTurnIndex = 0;
+      
+      document.getElementById("win-screen").classList.add("hidden");
+      document.getElementById("setup-screen").classList.remove("hidden");
+    }
+  </script>
+
+</body>
+</html>
