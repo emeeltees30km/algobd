@@ -136,12 +136,12 @@
       </div>
 
       <div class="setup-group">
-        <input type="text" id="player-input" placeholder="Enter player name" onkeypress="if(event.key==='Enter') addPlayer()">
+        <input type="text" id="player-input" placeholder="Тоглогчийн нэр" onkeypress="if(event.key==='Enter') addPlayer()">
         <button class="btn-primary" onclick="addPlayer()">Add</button>
       </div>
 
       <ul id="player-list"></ul>
-      <button id="start-btn" class="btn-done hidden" onclick="startGame()">Start Game</button>
+      <button id="start-btn" class="btn-done hidden" onclick="startGame()">Эхлэх</button>
     </div>
 
     <!-- togloomin screen -->
@@ -161,8 +161,8 @@
 
       <!-- hiisen ba algassan -->
       <div id="result-controls" class="hidden">
-        <button class="btn-done" onclick="resolveTurn(true)">Did It!</button>
-        <button class="btn-skip" onclick="resolveTurn(false)">Didn't Do It</button>
+        <button class="btn-done" onclick="resolveTurn(true)">Хийсэн!</button>
+        <button class="btn-skip" onclick="resolveTurn(false)">Хийгээгүй!</button>
       </div>
     </div>
 
