@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>arhi uudag togloom</title>
+  <title>ALGO BD</title>
   <style>
     body {
       font-family: system-ui, sans-serif;
@@ -26,7 +26,6 @@
     }
     .hidden { display: none !important; }
     
-    /* Setup Screen */
     .setup-group {
       margin: 1rem 0;
     }
@@ -59,7 +58,6 @@
       font-size: 0.9rem;
     }
 
-    /* Game Screen */
     #scoreboard {
       display: flex;
       justify-content: center;
@@ -103,8 +101,6 @@
       text-transform: uppercase;
       letter-spacing: 1px;
     }
-
-    /* Buttons */
     button {
       padding: 0.7rem 1.2rem;
       font-size: 1rem;
@@ -256,7 +252,6 @@
       }
       scoreboard.innerHTML = scoreboardHTML;
 
-      // Reset prompt area to choice state
       document.getElementById("prompt-box").innerHTML = `<span>Choose Truth (1 pt) or Dare (2 pts)</span>`;
       document.getElementById("choice-controls").classList.remove("hidden");
       document.getElementById("result-controls").classList.add("hidden");
