@@ -233,7 +233,7 @@
       updateGameUI();
     }
 
-    // Gameplay Functions
+    // GAME FUNCTION
     function updateGameUI() {
       const currentPlayer = players[currentTurnIndex];
       document.getElementById("turn-indicator").textContent = `${currentPlayer.name}'s Turn`;
@@ -290,7 +290,7 @@
     function showWinner(winner) {
       document.getElementById("game-screen").classList.add("hidden");
       document.getElementById("win-screen").classList.remove("hidden");
-      document.getElementById("winner-text").textContent = `${winner.name} wins with ${winner.score} points!`;
+      document.getElementById("winner-text").textContent = `${winner.name} тоглогч ${winner.score} оноотой хожлоо`;
     }
 
     function resetGame() {
